@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # for the keepalive step
 
 concurrency:
   group: sponsors
@@ -50,3 +51,10 @@ jobs:
           add: "generated sponsors.svg"
           message: "chore: update sponsors"
           default_author: github_actions
+
+      # GitHub turns off scheduled workflows in a repo with no activity for 60 days. The bot commits only when the
+      # sponsors change, so turn this workflow on again on every run. This makes no commit.
+      - name: Keep the schedule on
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/sponsors.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
