@@ -1,17 +1,14 @@
 {
-  "name": "sponsors-data",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "sponsorkit"
-  },
-  "devDependencies": {
-    "sponsorkit": "^17.0.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "sharp"
-    ]
-  },
-	"packageManager":"pnpm@10.32.1"
+	"name": "sponsors-data",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "node src/generate.ts",
+		"typecheck": "tsc"
+	},
+	"devDependencies": {
+		"@types/node": "^24.19.5",
+		"typescript": "^7.1.2"
+	},
+	"packageManager": "pnpm@10.32.1"
 }

@@ -1,0 +1,95 @@
+{
+	"special": [],
+	"partner": [],
+	"sponsor": [],
+	"backer": [],
+	"supporter": [
+		{
+			"login": "pontusab",
+			"name": "Pontus Abrahamsson",
+			"url": "https://github.com/pontusab",
+			"image": "https://avatars.githubusercontent.com/u/655158?s=160&u=4ed2dd3339c694c58bb65211a26e048a222ca710&v=4",
+			"description": "Building.",
+			"website": "https://midday.ai/",
+			"since": "2024-08-05T08:25:39Z"
+		}
+	],
+	"notable": [
+		{
+			"login": "vercel",
+			"name": "Vercel",
+			"url": "https://github.com/vercel",
+			"image": "https://avatars.githubusercontent.com/u/14985020?s=160&v=4",
+			"description": "Agentic infrastructure for every app and agent.",
+			"website": "https://vercel.com/",
+			"oneTime": true
+		}
+	],
+	"past": [
+		{
+			"login": "Gawdfrey",
+			"name": "Rein Undheim",
+			"url": "https://github.com/Gawdfrey",
+			"image": "https://avatars.githubusercontent.com/u/46612252?s=160&u=3a130a4dd1dc8a419be453e1a16be5550bc7b09e&v=4",
+			"description": "Developer @stacc",
+			"website": "https://undheim.io/",
+			"oneTime": true
+		},
+		{
+			"login": "merthanmerter",
+			"name": "merthanmerter",
+			"url": "https://github.com/merthanmerter",
+			"image": "https://avatars.githubusercontent.com/u/7555905?s=160&u=735030ebc68b058d50f6ba32329de75095c1819e&v=4",
+			"oneTime": true
+		},
+		{
+			"login": "gvffelisberto",
+			"name": "Gustavo Felisberto",
+			"url": "https://github.com/gvffelisberto",
+			"image": "https://avatars.githubusercontent.com/u/17497942?s=160&u=a2decd51e0e4bc4b27a1a838e8c703a583c229bb&v=4",
+			"oneTime": true
+		},
+		{
+			"login": "marcotommoro",
+			"name": "Marco Moroni",
+			"url": "https://github.com/marcotommoro",
+			"image": "https://avatars.githubusercontent.com/u/65455109?s=160&u=4f4b6ba91a5b78ba96729a33e9be1810bd2aaf3c&v=4",
+			"oneTime": true
+		},
+		{
+			"login": "rwieruch",
+			"name": "Robin Wieruch",
+			"url": "https://github.com/rwieruch",
+			"image": "https://avatars.githubusercontent.com/u/2479967?s=160&u=cba76c8678af8e63ee2dd32853a4e262b35f9ac0&v=4",
+			"description": "AI-Native Product Engineer • Applied AI & Agentic Systems • Technical Lead & Architect • Freelance & Consultant • Full-Stack Software Engineer",
+			"website": "https://robinwieruch.de/",
+			"oneTime": false
+		},
+		{
+			"login": "Lermatroid",
+			"name": "Liam Murray",
+			"url": "https://github.com/Lermatroid",
+			"image": "https://avatars.githubusercontent.com/u/38444224?s=160&u=2b4c37030c2ffeeea0230b78e357109ad1b94b2d&v=4",
+			"description": "Building stuff on the internet. SWE @google.",
+			"website": "https://liam.so/",
+			"oneTime": true
+		},
+		{
+			"login": "davidchalifoux",
+			"name": "David Chalifoux",
+			"url": "https://github.com/davidchalifoux",
+			"image": "https://avatars.githubusercontent.com/u/3289533?s=160&u=3ae23662cff81ea5c4cbdee3c2b5e8113950fc5f&v=4",
+			"description": "Web dev",
+			"website": "https://chalifoux.dev/",
+			"oneTime": false
+		},
+		{
+			"login": "konhi",
+			"name": "Jan Szymański",
+			"url": "https://github.com/konhi",
+			"image": "https://avatars.githubusercontent.com/u/61631665?s=160&u=7b3d9db4a4aeb08fbde34a6c48760ca61f5470f3&v=4",
+			"website": "https://jan.pizza/",
+			"oneTime": false
+		}
+	]
+}
