@@ -42,7 +42,7 @@ In a README, show the image that matches the GitHub theme:
 ```
 
 - `name` is the label, `url` is where the sponsor links, `description` is the tagline.
-- `image` is a URL, or a path to a file in `logos/` (SVG, PNG, JPEG or WebP). The images embed the logo, and `sponsors.json` gives its absolute URL.
+- `image` is a URL, or a path to a file in `logos/` (SVG, PNG, JPEG, WebP or GIF). The images embed the logo, and `sponsors.json` gives its absolute URL.
 - A logo keeps its shape. A GitHub avatar is square and gets round corners.
 
 ## Add a project

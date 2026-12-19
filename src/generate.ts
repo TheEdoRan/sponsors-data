@@ -25,6 +25,7 @@ const types: Record<string, string> = {
 	".jpg": "image/jpeg",
 	".jpeg": "image/jpeg",
 	".webp": "image/webp",
+	".gif": "image/gif",
 };
 
 const isRemote = (image: string) => /^https?:\/\//i.test(image);
@@ -41,7 +42,9 @@ async function inline(image: string, size: number) {
 		if (isAvatar(image)) url.searchParams.set("s", String(size * 2));
 		const response = await fetch(url);
 		if (!response.ok) throw new Error(`HTTP ${response.status}`);
-		const type = response.headers.get("content-type") ?? "image/png";
+		// The type goes into the SVG markup, so only known image types are accepted.
+		const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
+		if (!Object.values(types).includes(type)) throw new Error(`unexpected content type: ${type}`);
 		return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
 	} catch (error) {
 		console.warn(`Could not read the image ${image}:`, error);
