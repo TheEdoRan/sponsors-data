@@ -8,6 +8,7 @@ import {
 	emptyPlaces,
 	idMaker,
 	type Images,
+	plus,
 	rows,
 	type Theme,
 	width,
@@ -54,10 +55,6 @@ function shape(x: number, y: number, w: number, h: number, left: number, right: 
 		`A${left} ${left} 0 0 1 ${x} ${y + h - left}V${y + left}`,
 		`A${left} ${left} 0 0 1 ${x + left} ${y}Z`,
 	].join("");
-}
-
-function plus(cx: number, cy: number, color: string, opacity: number) {
-	return `<path d="M${cx - 4.7} ${cy}H${cx + 4.7}M${cx} ${cy - 4.7}V${cy + 4.7}" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.5" stroke-linecap="round"/>`;
 }
 
 const dashes = `fill="none" stroke-width="1.5" stroke-dasharray="4.5 3.5"`;

@@ -8,6 +8,7 @@ import {
 	emptyPlaces,
 	idMaker,
 	type Images,
+	plus,
 	rows,
 	type Theme,
 	width,
@@ -15,7 +16,7 @@ import {
 
 /**
  * The look of next-safe-action: monochrome, with a small uppercase label above each tier. Every place has the same
- * kind of rounded corners. An empty place is a soft filled shape, and an empty company place invites a logo.
+ * kind of rounded corners. An empty place is a soft filled shape, with a plus sign when it is for a company.
  */
 
 const palette: Record<Theme, { muted: string; faint: string; card: string; border: string; slot: string; slotOpacity: number }> = {
@@ -47,17 +48,16 @@ export function render(sponsors: Sponsors, theme: Theme, images: Images) {
 	const text = (x: number, y: number, content: string, color: string, size: number, extra = "") =>
 		`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${color}" font-family="${font}"${extra}>${content}</text>`;
 
-	/** A company place: a card with the logo, or a soft shape with a short text or a plus sign. */
-	const companyBox = (size: Size, company?: Sponsor, emptyText?: { content: string; size: number }): Box => ({
+	/** A company place: a card with the logo, or a soft shape with a plus sign. */
+	const companyBox = (size: Size, company?: Sponsor): Box => ({
 		width: size.width,
 		height: size.height,
 		draw: (x, y) => {
 			const { width: w, height: h, radius } = size;
 			if (company === undefined) {
-				const label = emptyText ?? { content: "+", size: 16 };
 				return (
 					`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${colors.slot}" fill-opacity="${colors.slotOpacity}"/>` +
-					text(x + w / 2, y + h / 2 + label.size * 0.35, label.content, colors.faint, label.size)
+					plus(x + w / 2, y + h / 2, colors.faint)
 				);
 			}
 			const card = `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="${radius}" fill="${colors.card}" stroke="${colors.border}"/>`;
@@ -81,15 +81,12 @@ export function render(sponsors: Sponsors, theme: Theme, images: Images) {
 		},
 	});
 
-	const logoHere = (size: number) => ({ content: "Your logo here", size });
 	const sections: { label: string; boxes: Box[]; gap: number }[] = [
 		{
 			label: "SPECIAL SPONSORS",
 			boxes: [
 				...sponsors.special.map((company) => companyBox(sizes.special, company)),
-				...emptyPlaces(sponsors.special.length, places.special).map(() =>
-					companyBox(sizes.special, undefined, logoHere(13))
-				),
+				...emptyPlaces(sponsors.special.length, places.special).map(() => companyBox(sizes.special)),
 			],
 			gap: 12,
 		},
@@ -97,9 +94,7 @@ export function render(sponsors: Sponsors, theme: Theme, images: Images) {
 			label: "PARTNERS",
 			boxes: [
 				...sponsors.partner.map((company) => companyBox(sizes.partner, company)),
-				...emptyPlaces(sponsors.partner.length, places.partner).map(() =>
-					companyBox(sizes.partner, undefined, logoHere(12))
-				),
+				...emptyPlaces(sponsors.partner.length, places.partner).map(() => companyBox(sizes.partner)),
 			],
 			gap: 12,
 		},

@@ -98,6 +98,11 @@ export function avatarImage(data: string, x: number, y: number, size: number, id
 	);
 }
 
+/** The plus sign in the middle of an empty company place. */
+export function plus(cx: number, cy: number, color: string, opacity = 1) {
+	return `<path d="M${cx - 4.7} ${cy}H${cx + 4.7}M${cx} ${cy - 4.7}V${cy + 4.7}" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.5" stroke-linecap="round"/>`;
+}
+
 /** Wraps the body in an SVG document of the full width. */
 export function document(height: number, body: string) {
 	const h = Math.ceil(height);
