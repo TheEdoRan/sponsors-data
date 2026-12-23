@@ -1,92 +1,80 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { extname } from "node:path";
-import { publicBase } from "./config.ts";
-import { getSponsors, type Overrides, type Sponsors } from "./github.ts";
-import * as morph from "./looks/morph.ts";
-import * as nextSafeAction from "./looks/next-safe-action.ts";
-import { type Images, imageSizes, isAvatar, type Theme } from "./svg.ts";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { projects, publicBase } from "./config.ts";
+import { fetchEntity, fetchSponsorships } from "./github.ts";
+import { isRemote, readImages, readLogos } from "./images.ts";
+import { buttonBox, companyBox, labelBox, labels, peopleBox, sectionBox } from "./look.ts";
+import { parseOverrides } from "./overrides.ts";
+import { readmeBlock } from "./readme.ts";
+import { companyGroups, forProject, groupSponsors, peopleGroups, type Sponsor, type Sponsors } from "./sponsors.ts";
+import { blank, document, themes } from "./svg.ts";
 
 /**
- * Reads the sponsors from GitHub, applies overrides.json, and writes generated/sponsors.json and one light and one dark
- * SVG per project. Run it from the repo root with SPONSORS_TOKEN set.
+ * Reads the sponsors from GitHub, applies overrides.json, and writes the images, the README blocks and the JSON files.
+ * Run it from the repo root with SPONSORS_TOKEN set.
  */
-
-const outDir = "generated";
-
-/** One pair of images (light and dark) is written for each project, in the look of its website. */
-const projects = { morph: morph.render, "next-safe-action": nextSafeAction.render };
-
-/** The image a README showed before the per-project images. Old npm READMEs still link to it, so it stays. */
-const legacy = { file: "sponsors.svg", project: "next-safe-action", theme: "light" } as const;
-
-const types: Record<string, string> = {
-	".svg": "image/svg+xml",
-	".png": "image/png",
-	".jpg": "image/jpeg",
-	".jpeg": "image/jpeg",
-	".webp": "image/webp",
-	".gif": "image/gif",
-};
-
-const isRemote = (image: string) => /^https?:\/\//i.test(image);
-
-/** Reads an image as a data URL, or undefined when it cannot. A GitHub avatar comes at twice the size it shows. */
-async function inline(image: string, size: number) {
-	try {
-		if (!isRemote(image)) {
-			const type = types[extname(image).toLowerCase()];
-			if (!type) throw new Error(`unknown image type: ${image}`);
-			return `data:${type};base64,${(await readFile(image)).toString("base64")}`;
-		}
-		const url = new URL(image);
-		if (isAvatar(image)) url.searchParams.set("s", String(size * 2));
-		const response = await fetch(url);
-		if (!response.ok) throw new Error(`HTTP ${response.status}`);
-		// The type goes into the SVG markup, so only known image types are accepted.
-		const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
-		if (!Object.values(types).includes(type)) throw new Error(`unexpected content type: ${type}`);
-		return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
-	} catch (error) {
-		console.warn(`Could not read the image ${image}:`, error);
-		return undefined;
-	}
-}
-
-async function readOverrides(): Promise<Overrides> {
-	const raw = JSON.parse(await readFile("overrides.json", "utf8")) as Overrides;
-	return Object.fromEntries(Object.entries(raw).map(([login, override]) => [login.toLowerCase(), override]));
-}
 
 const token = process.env.SPONSORS_TOKEN;
 if (!token) throw new Error("SPONSORS_TOKEN is not set.");
 
-const sponsors = await getSponsors(token, await readOverrides());
-
-const groups = Object.keys(imageSizes) as (keyof typeof imageSizes)[];
-const images: Images = new Map(
-	await Promise.all(
-		groups.flatMap((group) =>
-			sponsors[group].map(async (sponsor) => [sponsor.login, await inline(sponsor.image, imageSizes[group])] as const)
-		)
-	)
+const overrides = parseOverrides(await readFile("overrides.json", "utf8"));
+const sponsorships = await fetchSponsorships(token);
+const known = new Set(sponsorships.map(({ sponsorEntity }) => sponsorEntity?.login.toLowerCase()));
+const added = await Promise.all(
+	Object.keys(overrides)
+		.filter((login) => overrides[login].tier && !known.has(login))
+		.map((login) => fetchEntity(token, login))
 );
+const sponsors = groupSponsors(sponsorships, added, overrides, new Date().toISOString().slice(0, 10));
+const assets = { images: await readImages(sponsors), logos: await readLogos(sponsors) };
 
-// The websites read the JSON from the public URL, so a logo from this repo gets an absolute URL there.
-const published = Object.fromEntries(
-	Object.entries(sponsors).map(([group, list]) => [
-		group,
-		list.map((sponsor) => (isRemote(sponsor.image) ? sponsor : { ...sponsor, image: publicBase + sponsor.image })),
-	])
-) as Sponsors;
+/** The websites read the JSON from the public URL, so files from this repo get absolute URLs. */
+function toJson(list: Sponsors) {
+	const absolute = (file: string | undefined) => (file && !isRemote(file) ? publicBase + file : file);
+	const publish = (sponsor: Sponsor) => ({
+		...sponsor,
+		image: absolute(sponsor.image),
+		logo: absolute(sponsor.logo),
+		logoDark: absolute(sponsor.logoDark),
+	});
+	const published = Object.fromEntries(Object.entries(list).map(([group, items]) => [group, items.map(publish)]));
+	return `${JSON.stringify(published, null, "\t")}\n`;
+}
 
-await mkdir(outDir, { recursive: true });
-await writeFile(`${outDir}/sponsors.json`, `${JSON.stringify(published, null, "\t")}\n`);
-for (const [name, render] of Object.entries(projects)) {
-	for (const theme of ["light", "dark"] satisfies Theme[]) {
-		await writeFile(`${outDir}/${name}-${theme}.svg`, render(sponsors, theme, images));
+const files = new Map<string, string>();
+for (const theme of themes) {
+	files.set(`button-${theme}.svg`, document(buttonBox(theme)));
+	for (const [group, label] of Object.entries(labels)) {
+		files.set(`labels/${group}-${theme}.svg`, document(labelBox(label, theme)));
+	}
+	for (const group of companyGroups) {
+		for (const company of sponsors[group]) {
+			const image = document(companyBox(company, group, sponsors, theme, assets));
+			files.set(`companies/${company.login.toLowerCase()}-${theme}.svg`, image);
+		}
 	}
 }
-await writeFile(legacy.file, projects[legacy.project](sponsors, legacy.theme, images));
+for (const project of projects) {
+	const shown = forProject(sponsors, project);
+	files.set(`${project}/sponsors.json`, toJson(shown));
+	files.set(`${project}/readme.html`, readmeBlock(project, shown));
+	for (const theme of themes) {
+		for (const group of peopleGroups) {
+			const people = peopleBox(group, shown, theme, assets);
+			files.set(`${project}/${group}-${theme}.svg`, people ? document(people) : blank);
+		}
+		// READMEs from before the HTML block link to this image.
+		files.set(`${project}-${theme}.svg`, document(sectionBox(shown, theme, assets)));
+	}
+}
+files.set("sponsors.json", toJson(sponsors));
 
-const count = groups.reduce((sum, group) => sum + sponsors[group].length, 0);
-console.log(`Wrote ${count} sponsors for ${Object.keys(projects).join(", ")}.`);
+for (const folder of ["companies", "labels", ...projects]) await mkdir(`generated/${folder}`, { recursive: true });
+// READMEs can still show a company that is no longer public. Its image stays, but empty.
+for (const file of await readdir("generated/companies")) {
+	if (!files.has(`companies/${file}`)) files.set(`companies/${file}`, blank);
+}
+for (const [file, content] of files) await writeFile(`generated/${file}`, content);
+// The README of next-safe-action 8 on npm links to this file.
+await writeFile("sponsors.svg", document(sectionBox(forProject(sponsors, "next-safe-action"), "light", assets)));
+
+console.log(`Wrote ${Object.values(sponsors).flat().length} sponsors for ${projects.join(", ")}.`);

@@ -40,7 +40,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Generate sponsors data and images
+      - name: Test
+        run: pnpm test
+
+      - name: Generate the images, README blocks and data
         run: pnpm build
         env:
           SPONSORS_TOKEN: ${{ secrets.SPONSORS_TOKEN }}
