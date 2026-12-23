@@ -1,4 +1,5 @@
 {
+	"premier": [],
 	"special": [],
 	"partner": [],
 	"sponsor": [],
@@ -18,11 +19,12 @@
 		{
 			"login": "vercel",
 			"name": "Vercel",
-			"url": "https://github.com/vercel",
+			"url": "https://vercel.com/",
 			"image": "https://avatars.githubusercontent.com/u/14985020?s=160&v=4",
 			"description": "Agentic infrastructure for every app and agent.",
 			"website": "https://vercel.com/",
-			"oneTime": true
+			"oneTime": true,
+			"showName": true
 		}
 	],
 	"past": [
