@@ -34,10 +34,10 @@ type CompanySize = {
 };
 
 const companySizes: Record<CompanyGroup, CompanySize> = {
-	premier: { height: 60, maxWidth: 380, name: 46, tagline: 15, space: 24 },
-	special: { height: 46, maxWidth: 300, name: 34, tagline: 14, space: 24 },
-	partner: { height: 38, maxWidth: 240, name: 28, tagline: 13, space: 24 },
-	sponsor: { height: 26, maxWidth: 160, name: 18, space: 16 },
+	premier: { height: 72, maxWidth: 440, name: 54, tagline: 16, space: 24 },
+	special: { height: 58, maxWidth: 360, name: 42, tagline: 15, space: 24 },
+	partner: { height: 48, maxWidth: 290, name: 34, tagline: 14, space: 24 },
+	sponsor: { height: 40, maxWidth: 220, name: 26, space: 16 },
 	notable: { height: 22, maxWidth: 140, name: 17, space: 12 },
 };
 

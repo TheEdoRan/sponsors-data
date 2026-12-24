@@ -4,10 +4,10 @@ import type { Group, Sponsors } from "./sponsors.ts";
 
 /** The size in pixels at which each group shows an avatar. Avatars are read at twice this size, to stay sharp. */
 export const avatarSizes: Record<Group, number> = {
-	premier: 60,
-	special: 46,
-	partner: 38,
-	sponsor: 34,
+	premier: 72,
+	special: 58,
+	partner: 48,
+	sponsor: 40,
 	backer: 44,
 	supporter: 36,
 	notable: 26,
