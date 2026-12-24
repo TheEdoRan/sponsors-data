@@ -1,1 +1,10 @@
-{}
+{
+	"neondatabase": {
+		"name": "Neon",
+		"url": "https://neon.com",
+		"logo": "logos/neon-light.svg",
+		"logoDark": "logos/neon-dark.svg",
+		"tier": "sponsor",
+		"projects": ["next-safe-action"]
+	}
+}
