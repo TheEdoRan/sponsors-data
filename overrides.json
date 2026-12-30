@@ -1,10 +1,11 @@
 {
-	"neondatabase": {
+	"Neon-Open-Source-Treasury": {
 		"name": "Neon",
 		"url": "https://neon.com",
 		"logo": "logos/neon-light.svg",
 		"logoDark": "logos/neon-dark.svg",
 		"tier": "sponsor",
+		"until": "2027-06-30",
 		"projects": ["next-safe-action"]
 	}
 }
