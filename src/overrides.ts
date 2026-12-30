@@ -10,6 +10,8 @@ export type Override = {
 	/** The full logo with the company name in it: an SVG file in logos/. The dark one is for the dark theme. */
 	logo?: string;
 	logoDark?: string;
+	/** The projects that show the logo. The others show the image. Without it, all of them show the logo. */
+	logoProjects?: Project[];
 	/** A short text below the logo, for partners and higher. */
 	tagline?: string;
 	/** A longer text about the sponsor, for the websites. */
@@ -25,6 +27,7 @@ export type Override = {
 /** Overrides by GitHub login in lower case. */
 export type Overrides = Record<string, Override>;
 
+const projectFields = ["projects", "logoProjects"];
 const textFields = ["name", "url", "image", "logo", "logoDark", "tagline", "description", "tier", "until"];
 
 function isDate(value: string) {
@@ -40,24 +43,28 @@ export function parseOverrides(json: string): Overrides {
 			if (!ok) throw new Error(`overrides.json, ${login}: ${message}`);
 		};
 		for (const [field, content] of Object.entries(value)) {
-			check(field === "projects" || textFields.includes(field), `unknown field "${field}"`);
-			if (field !== "projects") check(typeof content === "string" && content !== "", `"${field}" must be a text`);
+			if (projectFields.includes(field)) {
+				check(
+					Array.isArray(content) && content.length > 0 && content.every((name) => projects.includes(name)),
+					`"${field}" must be a list of: ${projects.join(", ")}`
+				);
+				continue;
+			}
+			check(textFields.includes(field), `unknown field "${field}"`);
+			check(typeof content === "string" && content !== "", `"${field}" must be a text`);
 		}
 		const override = value as Override;
-		const { url, logo, logoDark, tagline, tier, until, projects: only } = override;
+		const { url, logo, logoDark, tagline, tier, until, logoProjects } = override;
 		check(url === undefined || /^https?:\/\//i.test(url), `"url" must start with https://`);
 		for (const file of [logo, logoDark]) {
 			check(file === undefined || /^logos\/.+\.svg$/i.test(file), `"${file}" must be an SVG file in logos/`);
 		}
 		check(!logoDark || !!logo, `"logoDark" needs "logo"`);
+		check(!logoProjects || !!logo, `"logoProjects" needs "logo"`);
 		check((tagline?.length ?? 0) <= maxTagline, `"tagline" is longer than ${maxTagline} characters`);
 		check(tier === undefined || Object.hasOwn(tiers, tier), `unknown tier "${tier}"`);
 		check(until === undefined || isDate(until), `"until" must be a date such as 2027-06-30`);
 		check(!until || !!tier, `"until" needs "tier"`);
-		check(
-			only === undefined || (Array.isArray(only) && only.length > 0 && only.every((name) => projects.includes(name))),
-			`"projects" must be a list of: ${projects.join(", ")}`
-		);
 		check(!Object.hasOwn(overrides, login.toLowerCase()), "is there more than once");
 		overrides[login.toLowerCase()] = override;
 	}

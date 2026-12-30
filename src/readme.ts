@@ -1,6 +1,6 @@
-import { maintainer, publicBase } from "./config.ts";
+import { maintainer, type Project, publicBase } from "./config.ts";
 import { labels } from "./look.ts";
-import type { CompanyGroup, PeopleGroup, Sponsors } from "./sponsors.ts";
+import { companyFile, type CompanyGroup, type PeopleGroup, type Sponsors } from "./sponsors.ts";
 
 const sponsorsPage = `https://github.com/sponsors/${maintainer}`;
 
@@ -24,9 +24,9 @@ const paragraph = (lines: string[][]) =>
  * The sponsors of a project as HTML for its README. The images carry their own size, so the block only changes when a
  * company joins or leaves, or when a link or the order changes.
  */
-export function readmeBlock(project: string, sponsors: Sponsors) {
+export function readmeBlock(project: Project, sponsors: Sponsors) {
 	const companies = (group: CompanyGroup) =>
-		sponsors[group].map(({ login, name, url }) => linkedImage(url, `companies/${login.toLowerCase()}`, name));
+		sponsors[group].map((company) => linkedImage(company.url, companyFile(company, project), company.name));
 	const people = (group: PeopleGroup) =>
 		sponsors[group].length > 0 ? [linkedImage(sponsorsPage, `${project}/${group}`, labels[group])] : [];
 

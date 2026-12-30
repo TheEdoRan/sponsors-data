@@ -13,6 +13,8 @@ export type Sponsor = {
 	/** The full logo with the name in it, only from an override. The dark one is for the dark theme. */
 	logo?: string;
 	logoDark?: string;
+	/** The projects that show the logo. The others show the image. Without it, all of them show the logo. */
+	logoProjects?: Project[];
 	/** A short text for below the logo, only from an override. */
 	tagline?: string;
 	/** A longer text: from an override, the GitHub bio, or the organization description. */
@@ -144,12 +146,28 @@ export function groupSponsors(sponsorships: Sponsorship[], added: Entity[], over
 	return sponsors;
 }
 
-/** The sponsors that one project shows. */
+/** True when the project shows the image of a sponsor instead of the logo that other projects show. */
+const hidesLogo = ({ logoProjects }: Sponsor, project: Project) => !!logoProjects && !logoProjects.includes(project);
+
+/**
+ * The image file of a company in generated/, without the theme. A project that hides the logo has its own file. The dot
+ * keeps it apart from the other files, because a GitHub login has no dots.
+ */
+export function companyFile(company: Sponsor, project: Project) {
+	const file = `companies/${company.login.toLowerCase()}`;
+	return hidesLogo(company, project) ? `${file}.${project}` : file;
+}
+
+/** The sponsors that one project shows, without the logos that it hides. */
 export function forProject(sponsors: Sponsors, project: Project) {
 	return Object.fromEntries(
 		Object.entries(sponsors).map(([group, list]) => [
 			group,
-			list.filter((sponsor) => !sponsor.projects || sponsor.projects.includes(project)),
+			list
+				.filter((sponsor) => !sponsor.projects || sponsor.projects.includes(project))
+				.map((sponsor) =>
+					hidesLogo(sponsor, project) ? { ...sponsor, logo: undefined, logoDark: undefined } : sponsor
+				),
 		])
 	) as Sponsors;
 }

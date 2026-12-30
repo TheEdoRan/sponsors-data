@@ -10,7 +10,7 @@ All files are served from `https://raw.githubusercontent.com/TheEdoRan/sponsors-
 | --- | --- |
 | `generated/<project>/readme.html` | The sponsors section for the README of the project, with one link for each company. |
 | `generated/<project>/sponsors.json` | The sponsors that the website of the project shows. |
-| `generated/companies/<login>` | The image of one company, current or past. |
+| `generated/companies/<login>` | The image of one company, current or past. A project that does not show its logo uses `<login>.<project>`. |
 | `generated/<project>/backer`, `supporter`, `past` | The backers, the supporters, and the past sponsors who gave less than $100. |
 | `generated/labels/<tier>` | The label above each tier. |
 | `generated/button` | The "Become a sponsor" button. |
@@ -48,7 +48,7 @@ Copy `generated/<project>/readme.html` into the README. The images update withou
 | `since` | When the monthly sponsorship started. |
 | `showName` | `true` when the name shows next to the avatar: partners and higher, past sponsors who gave $250 or more, and backers. |
 | `oneTime` | `true` for a past sponsor who only paid once. |
-| `projects` | The projects from an override. The list is already filtered. |
+| `projects`, `logoProjects` | The projects from an override. The list is already filtered, and has no `logo` where the project does not show it. |
 
 Only `login`, `name`, `url` and `image` are always there.
 
@@ -72,6 +72,7 @@ Only `login`, `name`, `url` and `image` are always there.
 ```
 
 - `logo` is the full logo with the company name in it, as an SVG file with a `viewBox` in `logos/`. `logoDark` is the version for the dark theme. Logos keep their colors.
+- `logoProjects` limits the logo to these projects. The others show the `image`. Without it, all projects show the logo.
 - `image` replaces the GitHub avatar: a URL, or a path to a file in `logos/` (SVG, PNG, JPEG, WebP or GIF). The README shows it when there is no `logo`.
 - `tagline` shows below the logo, for partners and higher.
 - `description` replaces the GitHub bio in the JSON.

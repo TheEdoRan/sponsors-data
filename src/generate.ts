@@ -5,7 +5,15 @@ import { isRemote, readImages, readLogos } from "./images.ts";
 import { buttonBox, companyBox, labelBox, labels, peopleBox, sectionBox } from "./look.ts";
 import { parseOverrides } from "./overrides.ts";
 import { readmeBlock } from "./readme.ts";
-import { companyGroups, forProject, groupSponsors, peopleGroups, type Sponsor, type Sponsors } from "./sponsors.ts";
+import {
+	companyFile,
+	companyGroups,
+	forProject,
+	groupSponsors,
+	peopleGroups,
+	type Sponsor,
+	type Sponsors,
+} from "./sponsors.ts";
 import { blank, document, themes } from "./svg.ts";
 
 /**
@@ -58,6 +66,13 @@ for (const project of projects) {
 	files.set(`${project}/sponsors.json`, toJson(shown));
 	files.set(`${project}/readme.html`, readmeBlock(project, shown));
 	for (const theme of themes) {
+		for (const group of companyGroups) {
+			for (const company of shown[group]) {
+				// Only a company whose logo this project hides has no image yet.
+				const file = `${companyFile(company, project)}-${theme}.svg`;
+				if (!files.has(file)) files.set(file, document(companyBox(company, group, sponsors, theme, assets)));
+			}
+		}
 		for (const group of peopleGroups) {
 			const people = peopleBox(group, shown, theme, assets);
 			files.set(`${project}/${group}-${theme}.svg`, people ? document(people) : blank);

@@ -6,6 +6,6 @@
 		"logoDark": "logos/neon-dark.svg",
 		"tier": "sponsor",
 		"until": "2027-06-30",
-		"projects": ["next-safe-action"]
+		"logoProjects": ["next-safe-action"]
 	}
 }

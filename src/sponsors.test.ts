@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { backerNames } from "./config.ts";
 import type { Entity, Sponsorship } from "./github.ts";
 import { parseOverrides } from "./overrides.ts";
+import { readmeBlock } from "./readme.ts";
 import { forProject, groupSponsors, type Sponsors } from "./sponsors.ts";
 
 const entity = (login: string, websiteUrl: string | null = null): Entity => ({
@@ -79,6 +80,16 @@ test("shows a sponsor only in the projects of the override", () => {
 	assert.deepEqual(groups(forProject(sponsors, "morph")), { other: "sponsor" });
 });
 
+test("shows the logo only in the projects of the override", () => {
+	const only = overrides({ acme: { tier: "sponsor", logo: "logos/acme.svg", logoProjects: ["next-safe-action"] } });
+	const sponsors = groupSponsors([], [entity("acme")], only, today);
+	const [shown, hidden] = [forProject(sponsors, "next-safe-action"), forProject(sponsors, "morph")];
+	assert.equal(shown.sponsor[0].logo, "logos/acme.svg");
+	assert.equal(hidden.sponsor[0].logo, undefined);
+	assert.match(readmeBlock("next-safe-action", shown), /companies\/acme-light\.svg/);
+	assert.match(readmeBlock("morph", hidden), /companies\/acme\.morph-light\.svg/);
+});
+
 test("shows the name from $250, and for backers when the setting is on", () => {
 	const once = { isOneTimePayment: true };
 	const sponsors = groupSponsors(
@@ -100,6 +111,8 @@ test("refuses overrides with errors", () => {
 		[{ until: "2027-02-20" }, /"until" needs "tier"/],
 		[{ projects: ["morhp"] }, /"projects" must be a list/],
 		[{ projects: [] }, /"projects" must be a list/],
+		[{ logo: "logos/acme.svg", logoProjects: [] }, /"logoProjects" must be a list/],
+		[{ logoProjects: ["morph"] }, /"logoProjects" needs "logo"/],
 		[{ logo: "logos/acme.png" }, /must be an SVG file/],
 		[{ logoDark: "logos/acme.svg" }, /"logoDark" needs "logo"/],
 		[{ tagline: "x".repeat(41) }, /longer than 40/],
