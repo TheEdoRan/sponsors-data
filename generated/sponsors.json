@@ -4,11 +4,12 @@
 	"partner": [],
 	"sponsor": [
 		{
-			"login": "neondatabase",
+			"login": "Neon-Open-Source-Treasury",
 			"name": "Neon",
 			"url": "https://neon.com",
-			"image": "https://avatars.githubusercontent.com/u/77690634?s=160&v=4",
-			"website": "https://neon.tech/",
+			"image": "https://avatars.githubusercontent.com/u/240764688?s=160&v=4",
+			"description": "The backend for apps and agents, built to scale on Lakebase Postgres.",
+			"website": "https://neon.com/programs/open-source",
 			"logo": "https://raw.githubusercontent.com/TheEdoRan/sponsors-data/main/logos/neon-light.svg",
 			"logoDark": "https://raw.githubusercontent.com/TheEdoRan/sponsors-data/main/logos/neon-dark.svg",
 			"projects": [
