@@ -2,7 +2,19 @@
 	"premier": [],
 	"special": [],
 	"partner": [],
-	"sponsor": [],
+	"sponsor": [
+		{
+			"login": "Neon-Open-Source-Treasury",
+			"name": "Neon",
+			"url": "https://neon.com",
+			"image": "https://avatars.githubusercontent.com/u/240764688?s=160&v=4",
+			"description": "The backend for apps and agents, built to scale on Lakebase Postgres.",
+			"website": "https://neon.com/programs/open-source",
+			"logoProjects": [
+				"next-safe-action"
+			]
+		}
+	],
 	"backer": [],
 	"supporter": [
 		{

@@ -12,7 +12,7 @@
 			"website": "https://neon.com/programs/open-source",
 			"logo": "https://raw.githubusercontent.com/TheEdoRan/sponsors-data/main/logos/neon-light.svg",
 			"logoDark": "https://raw.githubusercontent.com/TheEdoRan/sponsors-data/main/logos/neon-dark.svg",
-			"projects": [
+			"logoProjects": [
 				"next-safe-action"
 			]
 		}
